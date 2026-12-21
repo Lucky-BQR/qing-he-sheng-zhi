@@ -1,0 +1,11 @@
+# 安全白名单策略：默认忽略一切本地文件（明文电子书、PDF、六卷原稿、ZIP、备份等），
+# 从根源杜绝误操作导致任何私密明文泄露的可能
+*
+
+# 严格仅允许跟踪以下脱敏入口与纯密文分包
+!.gitignore
+!.nojekyll
+!README.md
+!index.html
+!vault_core.bin
+!vault_shots.bin

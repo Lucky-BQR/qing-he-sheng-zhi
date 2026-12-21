@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="theme-color" content="#F5F5F7" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%239a6b3f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fffdf9' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fffdf9'/%3E%3C/svg%3E" />
+  <title>私密笔记 · 访问验证</title>
+  <style id="lock-base-css">
+    :root {
+      --bg-page: #F5F5F7; --bg-card: #FFFFFF; --bg-subtle: #F2F2F5;
+      --text-main: #1D1D1F; --text-muted: #86868B; --border: rgba(0,0,0,0.08);
+      --accent: #A06B38; --accent-soft: rgba(160,107,56,0.11); --accent-deep: #7C4F23;
+      --accent-grad: linear-gradient(90deg, #1A1D29, #A06B38, #E0B46C);
+      --glow-1: rgba(206,158,92,0.08); --glow-2: rgba(124,92,255,0.05);
+      --card-shine: rgba(255,255,255,0.85); --shadow: 0 12px 36px rgba(0,0,0,0.06);
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    [data-skin="jade"] { --bg-page: #EFF5F4; --bg-card: #FFFFFF; --bg-subtle: #EAF2F0; --text-main: #182f2c; --text-muted: #5d7b76; --border: rgba(29,122,108,0.14); --accent: #1d7a6c; --accent-soft: rgba(29,122,108,0.12); --accent-deep: #135a4f; --accent-grad: linear-gradient(90deg,#1d7a6c,#5cbca9,#c89d54); --glow-1: rgba(45,168,148,0.12); }
+    [data-skin="sakura"] { --bg-page: #FAF2F4; --bg-card: #FFFFFF; --bg-subtle: #F6EBEE; --text-main: #352129; --text-muted: #8a6c76; --border: rgba(192,88,117,0.14); --accent: #c05875; --accent-soft: rgba(192,88,117,0.12); --accent-deep: #963954; --accent-grad: linear-gradient(90deg,#c05875,#ea9bb0,#d8a675); --glow-1: rgba(235,134,162,0.14); }
+    [data-skin="matcha"] { --bg-page: #F0F4EC; --bg-card: #FFFFFF; --bg-subtle: #EBF0E5; --text-main: #232d21; --text-muted: #6c7c67; --border: rgba(79,121,66,0.14); --accent: #4f7942; --accent-soft: rgba(79,121,66,0.12); --accent-deep: #36572c; --accent-grad: linear-gradient(90deg,#4f7942,#8db677,#c2a05a); --glow-1: rgba(114,164,96,0.12); }
+    [data-theme="dark"] { --bg-page: #080A12; --bg-card: #141722; --bg-subtle: #1C2030; --text-main: #F5F5F7; --text-muted: #93929a; --border: rgba(255,255,255,0.1); --accent: #dfb16c; --accent-soft: rgba(223,177,108,0.16); --accent-deep: #f4d092; --accent-grad: linear-gradient(90deg,#b88339,#f4d092,#b88339); --glow-1: rgba(124,92,255,0.18); --card-shine: rgba(255,242,214,0.06); --shadow: 0 16px 42px rgba(0,0,0,0.52); }
+    [data-skin="nebula"] { --bg-page: #0D091A; --bg-card: #18132B; --bg-subtle: #231C3C; --text-main: #f0eaff; --text-muted: #9e92be; --border: rgba(206,180,255,0.16); --accent: #c59bff; --accent-soft: rgba(197,155,255,0.18); --accent-deep: #e2caff; --accent-grad: linear-gradient(90deg,#9d68f0,#e6b8ff,#f3c677); --glow-1: rgba(173,108,255,0.22); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { font-family: var(--font-sans); background: var(--bg-page); color: var(--text-main); -webkit-tap-highlight-color: transparent; }
+    #lock-screen {
+      min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+      padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      background:
+        radial-gradient(circle at 50% 16%, var(--glow-1), transparent 55%),
+        radial-gradient(circle at 20% 88%, var(--glow-2), transparent 50%),
+        var(--bg-page);
+    }
+    .lock-card {
+      width: 100%; max-width: 396px; background: var(--bg-card); border: 0.5px solid var(--border);
+      border-radius: 28px; padding: 34px 24px 26px; box-shadow: var(--shadow), inset 0 1px 0 var(--card-shine); text-align: center; position: relative; overflow: hidden;
+    }
+    .lock-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; background: var(--accent-grad); }
+    .lock-icon {
+      width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 17px;
+      background: var(--accent-soft); color: var(--accent-deep);
+      display: flex; align-items: center; justify-content: center; font-size: 25px;
+    }
+    .lock-title { font-family: var(--font-serif); font-size: 23px; color: var(--text-main); margin-bottom: 7px; font-weight: 700; letter-spacing: -0.2px; }
+    .lock-desc { font-size: 12.8px; color: var(--text-muted); margin-bottom: 22px; line-height: 1.68; }
+    .lock-input-wrap { position: relative; margin-bottom: 13px; }
+    .lock-input {
+      width: 100%; padding: 13.5px 44px 13.5px 15px; font-size: 16px; border-radius: 15px;
+      border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-main); outline: none; -webkit-appearance: none;
+    }
+    .lock-input:focus { border-color: var(--accent); background: var(--bg-card); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .toggle-eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: none; background: none; color: var(--text-muted); font-size: 16px; cursor: pointer; padding: 5px; }
+    .lock-submit { width: 100%; padding: 13.5px; border: none; border-radius: 15px; background: linear-gradient(135deg, #1A1D29, #2E293D); color: #F2D7A8; font-size: 15px; font-weight: 700; cursor: pointer; -webkit-appearance: none; transition: transform 0.14s, opacity 0.16s; box-shadow: 0 6px 18px rgba(26,29,41,0.18); }
+    .lock-submit:active { transform: scale(0.98); }
+    [data-skin="jade"] .lock-submit, [data-skin="sakura"] .lock-submit, [data-skin="matcha"] .lock-submit { background: var(--accent); color: #fff; box-shadow: 0 6px 16px var(--accent-soft); }
+    [data-theme="dark"] .lock-submit { background: var(--accent); color: #151822; box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
+    .lock-submit:disabled { opacity: 0.65; cursor: wait; }
+    .load-bar-wrap { margin-top: 13px; }
+    .load-track { height: 4px; width: 100%; border-radius: 999px; background: var(--accent-soft); overflow: hidden; }
+    .load-fill { height: 100%; width: 6%; border-radius: 999px; background: var(--accent); transition: width 0.2s ease; }
+    .load-meta { margin-top: 6px; font-size: 11.4px; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 18px; }
+    .retry-btn { border: 0.5px solid var(--accent); background: var(--accent-soft); color: var(--accent-deep); border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 700; cursor: pointer; display: none; }
+    .lock-error { min-height: 20px; margin-top: 8px; font-size: 12.8px; color: #c0483e; line-height: 1.5; }
+    .lock-foot { margin-top: 10px; font-size: 11px; color: var(--text-muted); line-height: 1.55; opacity: 0.88; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+    .shake { animation: shake 0.32s ease; }
+</style>
+</head>
+<body>
+  <div id="lock-screen">
+    <div class="lock-card" id="lock-card">
+      <div class="lock-icon">🔐</div>
+      <div class="lock-title">私密空间</div>
+      <div class="lock-desc">端到端 AES-256 真加密存储<br/>输入专属访问口令以解密查看</div>
+      <form id="unlock-form" autocomplete="on">
+        <input type="text" name="username" value="private-vault" autocomplete="username" style="display:none" aria-hidden="true" tabindex="-1" />
+        <div class="lock-input-wrap">
+          <input type="password" id="pwd-input" name="password" class="lock-input" placeholder="请输入访问口令（区分大小写）" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+          <button type="button" id="toggle-eye" class="toggle-eye" title="显示/隐藏口令" aria-label="显示或隐藏口令">👁</button>
+        </div>
+        <button type="submit" id="unlock-btn" class="lock-submit">🔓 验证并解锁</button>
+        <div class="load-bar-wrap" id="load-bar-wrap">
+          <div class="load-track"><div class="load-fill" id="load-fill"></div></div>
+          <div class="load-meta">
+            <span id="load-status">正在加载加密数据…</span>
+            <button type="button" class="retry-btn" id="retry-load-btn">重新加载</button>
+          </div>
+        </div>
+        <div class="lock-error" id="lock-error"></div>
+      </form>
+      <div class="lock-foot" id="lock-foot">未解锁前不含任何明文 · 严格区分大小写 · 关闭自动上锁</div>
+    </div>
+  </div>
+  <div id="app-root"></div>
+
+  <script id="lock-boot-script">
+    var VAULT_BUILD_ID = "73e01aa1";
+    var VAULT_CORE_BYTES = 952263;
+    var VAULT_CACHE_NAME = "qing-he-vault-v1";
+
+(function(global) {
+  'use strict';
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var len = bin.length;
+    var out = new Uint8Array(len);
+    for (var i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function strToUtf8(str) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 128) out.push(c);
+      else if (c < 2048) out.push(192 | (c >> 6), 128 | (c & 63));
+      else if ((c & 0xfc00) === 0xd800 && i + 1 < str.length && (str.charCodeAt(i + 1) & 0xfc00) === 0xdc00) {
+        var cp = 0x10000 + ((c & 0x3ff) << 10) + (str.charCodeAt(++i) & 0x3ff);
+        out.push(240 | (cp >> 18), 128 | ((cp >> 12) & 63), 128 | ((cp >> 6) & 63), 128 | (cp & 63));
+      } else out.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63));
+    }
+    return new Uint8Array(out);
+  }
+
+  function utf8ToStr(bytes) {
+    if (typeof TextDecoder !== 'undefined') return new TextDecoder('utf-8').decode(bytes);
+    var chunks = [], cur = '', i = 0, n = bytes.length;
+    while (i < n) {
+      var b0 = bytes[i++];
+      if (b0 < 128) cur += String.fromCharCode(b0);
+      else if (b0 < 224) cur += String.fromCharCode(((b0 & 31) << 6) | (bytes[i++] & 63));
+      else if (b0 < 240) cur += String.fromCharCode(((b0 & 15) << 12) | ((bytes[i++] & 63) << 6) | (bytes[i++] & 63));
+      else {
+        var cp = (((b0 & 7) << 18) | ((bytes[i++] & 63) << 12) | ((bytes[i++] & 63) << 6) | (bytes[i++] & 63)) - 0x10000;
+        cur += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff));
+      }
+      if (cur.length > 16384) { chunks.push(cur); cur = ''; }
+    }
+    if (cur) chunks.push(cur);
+    return chunks.join('');
+  }
+
+  function bytesEqual(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) diff |= (a[i] ^ b[i]);
+    return diff === 0;
+  }
+
+  // ===== 纯 ES5 RFC-1951 Inflate（用于不支持 DecompressionStream 的老旧微信内核） =====
+  function inflateZlibJs(zbytes) {
+    if (!zbytes || zbytes.length < 6) throw new Error('BAD_ZLIB');
+    var cmf = zbytes[0], flg = zbytes[1];
+    if ((cmf & 15) !== 8 || ((cmf * 256 + flg) % 31) !== 0) throw new Error('BAD_ZLIB_HDR');
+    var pos = (flg & 32) ? 6 : 2;
+    var endPos = zbytes.length - 4;
+    var bitBuf = 0, bitCnt = 0;
+
+    function needBits(n) {
+      while (bitCnt < n) {
+        if (pos >= endPos) throw new Error('ZLIB_EOF');
+        bitBuf |= zbytes[pos++] << bitCnt;
+        bitCnt += 8;
+      }
+    }
+    function readBits(n) {
+      if (n === 0) return 0;
+      needBits(n);
+      var v = bitBuf & ((1 << n) - 1);
+      bitBuf >>>= n;
+      bitCnt -= n;
+      return v;
+    }
+    function buildTree(lengths, numSyms) {
+      var counts = new Int32Array(16);
+      var maxLen = 0, i;
+      for (i = 0; i < numSyms; i++) {
+        var l = lengths[i];
+        if (l > 0) { counts[l]++; if (l > maxLen) maxLen = l; }
+      }
+      var offsets = new Int32Array(16);
+      var total = 0;
+      for (i = 1; i <= 15; i++) { offsets[i] = total; total += counts[i]; }
+      var syms = new Uint16Array(total);
+      var offs = new Int32Array(offsets);
+      for (i = 0; i < numSyms; i++) {
+        var len = lengths[i];
+        if (len > 0) syms[offs[len]++] = i;
+      }
+      return { counts: counts, syms: syms, maxLen: maxLen };
+    }
+    function decodeSym(tree) {
+      var code = 0, first = 0, idx = 0;
+      for (var len = 1; len <= tree.maxLen; len++) {
+        code |= readBits(1);
+        var cnt = tree.counts[len];
+        if (code - cnt < first) return tree.syms[idx + (code - first)];
+        idx += cnt;
+        first = (first + cnt) << 1;
+        code <<= 1;
+      }
+      throw new Error('BAD_HUFF');
+    }
+
+    var fixLitLens = new Uint8Array(288);
+    var i;
+    for (i = 0; i <= 143; i++) fixLitLens[i] = 8;
+    for (i = 144; i <= 255; i++) fixLitLens[i] = 9;
+    for (i = 256; i <= 279; i++) fixLitLens[i] = 7;
+    for (i = 280; i <= 287; i++) fixLitLens[i] = 8;
+    var fixLitTree = buildTree(fixLitLens, 288);
+    var fixDistLens = new Uint8Array(32);
+    for (i = 0; i < 32; i++) fixDistLens[i] = 5;
+    var fixDistTree = buildTree(fixDistLens, 32);
+
+    var LEN_BASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+    var LEN_EXT  = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+    var DIST_BASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+    var DIST_EXT  = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+    var CL_ORD = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+
+    var cap = Math.max(zbytes.length * 3, 65536);
+    var out = new Uint8Array(cap);
+    var outLen = 0;
+    function ensureCap(add) {
+      if (outLen + add <= cap) return;
+      while (outLen + add > cap) cap = cap * 2;
+      var next = new Uint8Array(cap);
+      next.set(out.subarray(0, outLen), 0);
+      out = next;
+    }
+
+    var bfinal = 0;
+    while (!bfinal) {
+      bfinal = readBits(1);
+      var btype = readBits(2);
+      if (btype === 0) {
+        bitBuf = 0; bitCnt = 0;
+        var len = zbytes[pos] | (zbytes[pos + 1] << 8);
+        pos += 4;
+        ensureCap(len);
+        out.set(zbytes.subarray(pos, pos + len), outLen);
+        outLen += len;
+        pos += len;
+      } else if (btype === 1 || btype === 2) {
+        var litTree = fixLitTree, distTree = fixDistTree;
+        if (btype === 2) {
+          var hlit = readBits(5) + 257;
+          var hdist = readBits(5) + 1;
+          var hclen = readBits(4) + 4;
+          var clLens = new Uint8Array(19);
+          for (i = 0; i < hclen; i++) clLens[CL_ORD[i]] = readBits(3);
+          var clTree = buildTree(clLens, 19);
+          var totalL = hlit + hdist;
+          var allLens = new Uint8Array(totalL);
+          var idx = 0;
+          while (idx < totalL) {
+            var sym = decodeSym(clTree);
+            if (sym < 16) {
+              allLens[idx++] = sym;
+            } else {
+              var rep = 0, val = 0;
+              if (sym === 16) { val = allLens[idx - 1]; rep = 3 + readBits(2); }
+              else if (sym === 17) { val = 0; rep = 3 + readBits(3); }
+              else { val = 0; rep = 11 + readBits(7); }
+              while (rep-- > 0) allLens[idx++] = val;
+            }
+          }
+          litTree = buildTree(allLens.subarray(0, hlit), hlit);
+          distTree = buildTree(allLens.subarray(hlit, totalL), hdist);
+        }
+        while (true) {
+          var s = decodeSym(litTree);
+          if (s < 256) {
+            ensureCap(1);
+            out[outLen++] = s;
+          } else if (s === 256) {
+            break;
+          } else {
+            var li = s - 257;
+            var matchLen = LEN_BASE[li] + readBits(LEN_EXT[li]);
+            var di = decodeSym(distTree);
+            var dist = DIST_BASE[di] + readBits(DIST_EXT[di]);
+            ensureCap(matchLen);
+            var src = outLen - dist;
+            for (var k = 0; k < matchLen; k++) out[outLen++] = out[src++];
+          }
+        }
+      } else {
+        throw new Error('BAD_BTYPE');
+      }
+    }
+    return out.subarray(0, outLen);
+  }
+
+  function decompressBytes(bytes, isCompressed, onDone, onErr) {
+    if (!isCompressed) { onDone(bytes); return; }
+    if (typeof DecompressionStream !== 'undefined' && typeof Response !== 'undefined' && typeof Blob !== 'undefined') {
+      try {
+        var ds = new DecompressionStream('deflate');
+        var stream = new Blob([bytes]).stream().pipeThrough(ds);
+        new Response(stream).arrayBuffer().then(
+          function(ab) { onDone(new Uint8Array(ab)); },
+          function() {
+            try { onDone(inflateZlibJs(bytes)); } catch (e2) { onErr(e2); }
+          }
+        );
+        return;
+      } catch (e) {}
+    }
+    try { onDone(inflateZlibJs(bytes)); } catch (e3) { onErr(e3); }
+  }
+
+  // ===== 纯 JS SHA-256 =====
+  var K256 = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  var W256 = new Uint32Array(64);
+
+  function sha256(msg) {
+    var h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    var h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    var len = msg.length;
+    var totalLen = ((len + 9 + 63) >> 6) << 6;
+    var buf = new Uint8Array(totalLen);
+    buf.set(msg, 0);
+    buf[len] = 0x80;
+    var bitHi = Math.floor(len / 0x20000000);
+    var bitLo = (len << 3) >>> 0;
+    buf[totalLen - 8] = (bitHi >>> 24) & 255; buf[totalLen - 7] = (bitHi >>> 16) & 255;
+    buf[totalLen - 6] = (bitHi >>> 8) & 255;  buf[totalLen - 5] = bitHi & 255;
+    buf[totalLen - 4] = (bitLo >>> 24) & 255; buf[totalLen - 3] = (bitLo >>> 16) & 255;
+    buf[totalLen - 2] = (bitLo >>> 8) & 255;  buf[totalLen - 1] = bitLo & 255;
+
+    for (var off = 0; off < totalLen; off += 64) {
+      for (var i = 0; i < 16; i++) {
+        var j = off + (i << 2);
+        W256[i] = ((buf[j] << 24) | (buf[j + 1] << 16) | (buf[j + 2] << 8) | buf[j + 3]) >>> 0;
+      }
+      for (var i = 16; i < 64; i++) {
+        var w15 = W256[i - 15], w2 = W256[i - 2];
+        var s0 = ((w15 >>> 7) | (w15 << 25)) ^ ((w15 >>> 18) | (w15 << 14)) ^ (w15 >>> 3);
+        var s1 = ((w2 >>> 17) | (w2 << 15)) ^ ((w2 >>> 19) | (w2 << 13)) ^ (w2 >>> 10);
+        W256[i] = (W256[i - 16] + s0 + W256[i - 7] + s1) >>> 0;
+      }
+      var a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (var i = 0; i < 64; i++) {
+        var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        var ch = (e & f) ^ ((~e) & g);
+        var t1 = (h + S1 + ch + K256[i] + W256[i]) >>> 0;
+        var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    var out = new Uint8Array(32);
+    var hs = [h0, h1, h2, h3, h4, h5, h6, h7];
+    for (var i = 0; i < 8; i++) {
+      out[i * 4] = (hs[i] >>> 24) & 255; out[i * 4 + 1] = (hs[i] >>> 16) & 255;
+      out[i * 4 + 2] = (hs[i] >>> 8) & 255; out[i * 4 + 3] = hs[i] & 255;
+    }
+    return out;
+  }
+
+  function hmacSha256(key, data) {
+    var k = key.length > 64 ? sha256(key) : key;
+    var ipad = new Uint8Array(64 + data.length);
+    var opad = new Uint8Array(64 + 32);
+    for (var i = 0; i < 64; i++) {
+      var kb = i < k.length ? k[i] : 0;
+      ipad[i] = kb ^ 0x36;
+      opad[i] = kb ^ 0x5c;
+    }
+    ipad.set(data, 64);
+    opad.set(sha256(ipad), 64);
+    return sha256(opad);
+  }
+
+  function pbkdf2Sha256(pwdBytes, salt, iter, dkLen) {
+    var blocks = Math.ceil(dkLen / 32);
+    var out = new Uint8Array(blocks * 32);
+    var key = pwdBytes.length > 64 ? sha256(pwdBytes) : pwdBytes;
+    var saltBlock = new Uint8Array(salt.length + 4);
+    saltBlock.set(salt, 0);
+    for (var b = 1; b <= blocks; b++) {
+      saltBlock[salt.length] = (b >>> 24) & 255;
+      saltBlock[salt.length + 1] = (b >>> 16) & 255;
+      saltBlock[salt.length + 2] = (b >>> 8) & 255;
+      saltBlock[salt.length + 3] = b & 255;
+      var u = hmacSha256(key, saltBlock);
+      var t = new Uint8Array(u);
+      for (var r = 1; r < iter; r++) {
+        u = hmacSha256(key, u);
+        for (var j = 0; j < 32; j++) t[j] ^= u[j];
+      }
+      out.set(t, (b - 1) * 32);
+    }
+    return out.subarray(0, dkLen);
+  }
+
+  // ===== 纯 JS AES-256-CTR =====
+  var SBOX = new Uint8Array([
+    0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+    0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+    0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+    0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+    0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+    0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+    0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+    0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+    0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+    0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+    0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+    0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+    0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+    0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+    0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+    0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16
+  ]);
+  var RCON = [0x00,0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36];
+  function xtime(a) { return ((a << 1) ^ ((a & 0x80) ? 0x1b : 0)) & 0xff; }
+
+  function aes256ExpandKey(key) {
+    var rk = new Uint8Array(240);
+    rk.set(key, 0);
+    var bytesGen = 32, rconIter = 1, temp = new Uint8Array(4);
+    while (bytesGen < 240) {
+      for (var i = 0; i < 4; i++) temp[i] = rk[bytesGen - 4 + i];
+      if (bytesGen % 32 === 0) {
+        var t0 = temp[0];
+        temp[0] = SBOX[temp[1]] ^ RCON[rconIter++];
+        temp[1] = SBOX[temp[2]];
+        temp[2] = SBOX[temp[3]];
+        temp[3] = SBOX[t0];
+      } else if (bytesGen % 32 === 16) {
+        for (var i = 0; i < 4; i++) temp[i] = SBOX[temp[i]];
+      }
+      for (var i = 0; i < 4; i++) {
+        rk[bytesGen] = rk[bytesGen - 32] ^ temp[i];
+        bytesGen++;
+      }
+    }
+    return rk;
+  }
+
+  function aes256EncryptBlock(inp, rk, out) {
+    var s = new Uint8Array(16);
+    for (var i = 0; i < 16; i++) s[i] = inp[i] ^ rk[i];
+    for (var r = 1; r <= 14; r++) {
+      var t0 = SBOX[s[0]], t1 = SBOX[s[5]], t2 = SBOX[s[10]], t3 = SBOX[s[15]];
+      var t4 = SBOX[s[4]], t5 = SBOX[s[9]], t6 = SBOX[s[14]], t7 = SBOX[s[3]];
+      var t8 = SBOX[s[8]], t9 = SBOX[s[13]], t10 = SBOX[s[2]], t11 = SBOX[s[7]];
+      var t12 = SBOX[s[12]], t13 = SBOX[s[1]], t14 = SBOX[s[6]], t15 = SBOX[s[11]];
+      s[0]=t0; s[1]=t1; s[2]=t2; s[3]=t3; s[4]=t4; s[5]=t5; s[6]=t6; s[7]=t7;
+      s[8]=t8; s[9]=t9; s[10]=t10; s[11]=t11; s[12]=t12; s[13]=t13; s[14]=t14; s[15]=t15;
+      if (r < 14) {
+        for (var c = 0; c < 16; c += 4) {
+          var a0 = s[c], a1 = s[c+1], a2 = s[c+2], a3 = s[c+3];
+          var tx = a0 ^ a1 ^ a2 ^ a3;
+          s[c]   ^= tx ^ xtime(a0 ^ a1);
+          s[c+1] ^= tx ^ xtime(a1 ^ a2);
+          s[c+2] ^= tx ^ xtime(a2 ^ a3);
+          s[c+3] ^= tx ^ xtime(a3 ^ a0);
+        }
+      }
+      var ro = r * 16;
+      for (var i = 0; i < 16; i++) s[i] ^= rk[ro + i];
+    }
+    for (var i = 0; i < 16; i++) out[i] = s[i];
+  }
+
+  function aes256CtrDecrypt(ct, key, iv) {
+    var rk = aes256ExpandKey(key);
+    var ctr = new Uint8Array(iv);
+    var ks = new Uint8Array(16);
+    var out = new Uint8Array(ct.length);
+    for (var off = 0; off < ct.length; off += 16) {
+      aes256EncryptBlock(ctr, rk, ks);
+      var lim = Math.min(16, ct.length - off);
+      for (var i = 0; i < lim; i++) out[off + i] = ct[off + i] ^ ks[i];
+      for (var j = 15; j >= 8; j--) {
+        ctr[j] = (ctr[j] + 1) & 0xff;
+        if (ctr[j] !== 0) break;
+      }
+    }
+    return out;
+  }
+
+  // 解析 VQZ4 二进制头部
+  function parseBinaryVault(ab) {
+    var u8 = ab instanceof Uint8Array ? ab : new Uint8Array(ab);
+    if (u8.length < 82 || u8[0] !== 86 || u8[1] !== 81 || u8[2] !== 90 || u8[3] !== 52) {
+      throw new Error('BAD_VAULT_MAGIC');
+    }
+    var bid = '';
+    for (var i = 4; i < 12; i++) bid += String.fromCharCode(u8[i]);
+    var flags = u8[12];
+    var iter = ((u8[13] << 24) | (u8[14] << 16) | (u8[15] << 8) | u8[16]) >>> 0;
+    var prefix = u8.subarray(0, 49);
+    var salt = u8.subarray(17, 33);
+    var iv = u8.subarray(33, 49);
+    var macExp = u8.subarray(49, 81);
+    var ct = u8.subarray(81);
+    return {
+      buildId: bid,
+      compressed: (flags & 1) === 1,
+      iter: iter,
+      prefix: prefix,
+      salt: salt,
+      iv: iv,
+      macExp: macExp,
+      ct: ct
+    };
+  }
+
+  function decryptBinJsFallback(password, pkt) {
+    var dk = pbkdf2Sha256(strToUtf8(password), pkt.salt, pkt.iter || 10000, 64);
+    var encKey = dk.subarray(0, 32);
+    var macKey = dk.subarray(32, 64);
+    var macInput = new Uint8Array(pkt.prefix.length + pkt.ct.length);
+    macInput.set(pkt.prefix, 0);
+    macInput.set(pkt.ct, pkt.prefix.length);
+    var macGot = hmacSha256(macKey, macInput);
+    if (!bytesEqual(macGot, pkt.macExp)) throw new Error('BAD_PASSWORD');
+    var plainRaw = aes256CtrDecrypt(pkt.ct, encKey, pkt.iv);
+    var finalBytes = pkt.compressed ? inflateZlibJs(plainRaw) : plainRaw;
+    return finalBytes;
+  }
+
+  function decryptBinJsFallbackStr(password, pkt) {
+    return utf8ToStr(decryptBinJsFallback(password, pkt));
+  }
+
+  function decryptBinWebCrypto(password, pkt) {
+    var subtle = global.crypto && global.crypto.subtle;
+    if (!subtle) return Promise.reject(new Error('NO_WEBCRYPTO'));
+    return subtle.importKey('raw', strToUtf8(password), 'PBKDF2', false, ['deriveBits'])
+      .then(function(baseKey) {
+        return subtle.deriveBits(
+          { name: 'PBKDF2', salt: pkt.salt, iterations: pkt.iter || 10000, hash: 'SHA-256' },
+          baseKey, 512
+        );
+      })
+      .then(function(bits) {
+        var dk = new Uint8Array(bits);
+        var encKeyBytes = dk.slice(0, 32);
+        var macKeyBytes = dk.slice(32, 64);
+        var macInput = new Uint8Array(pkt.prefix.length + pkt.ct.length);
+        macInput.set(pkt.prefix, 0);
+        macInput.set(pkt.ct, pkt.prefix.length);
+        return subtle.importKey('raw', macKeyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+          .then(function(hmKey) { return subtle.sign('HMAC', hmKey, macInput); })
+          .then(function(sigBuf) {
+            if (!bytesEqual(new Uint8Array(sigBuf), pkt.macExp)) throw new Error('BAD_PASSWORD');
+            return subtle.importKey('raw', encKeyBytes, { name: 'AES-CTR' }, false, ['decrypt']);
+          })
+          .then(function(aesKey) {
+            return subtle.decrypt({ name: 'AES-CTR', counter: pkt.iv, length: 64 }, aesKey, pkt.ct);
+          })
+          .then(function(plainBuf) {
+            return new Uint8Array(plainBuf);
+          });
+      });
+  }
+
+  function decryptBinaryBytes(password, ab, onDone, onErr) {
+    var pkt;
+    try { pkt = parseBinaryVault(ab); } catch (ep) { onErr(ep); return; }
+    if (global.crypto && global.crypto.subtle && typeof Promise !== 'undefined') {
+      decryptBinWebCrypto(password, pkt).then(
+        function(rawBytes) {
+          decompressBytes(rawBytes, pkt.compressed, function(outU8) {
+            try { onDone(outU8, 'webcrypto'); } catch (eu) { onErr(eu); }
+          }, onErr);
+        },
+        function(err) {
+          if (err && err.message === 'BAD_PASSWORD') { onErr(err); return; }
+          setTimeout(function() {
+            try { onDone(decryptBinJsFallback(password, pkt), 'js-fallback'); }
+            catch (e2) { onErr(e2); }
+          }, 20);
+        }
+      );
+    } else {
+      setTimeout(function() {
+        try { onDone(decryptBinJsFallback(password, pkt), 'js-fallback'); }
+        catch (e3) { onErr(e3); }
+      }, 20);
+    }
+  }
+
+  function decryptBinary(password, ab, onDone, onErr) {
+    decryptBinaryBytes(password, ab, function(outU8, engine) {
+      try { onDone(utf8ToStr(outU8), engine); } catch (eu) { onErr(eu); }
+    }, onErr);
+  }
+
+  // 兼容旧 JSON Base64 格式解密
+  function decryptJsFallback(password, payload) {
+    var salt = b64ToBytes(payload.salt);
+    var iv = b64ToBytes(payload.iv);
+    var macExp = b64ToBytes(payload.mac);
+    var ct = b64ToBytes(payload.ct);
+    var dk = pbkdf2Sha256(strToUtf8(password), salt, payload.iter || 10000, 64);
+    var encKey = dk.subarray(0, 32);
+    var macKey = dk.subarray(32, 64);
+    var macInput = new Uint8Array(iv.length + ct.length);
+    macInput.set(iv, 0);
+    macInput.set(ct, iv.length);
+    var macGot = hmacSha256(macKey, macInput);
+    if (!bytesEqual(macGot, macExp)) throw new Error('BAD_PASSWORD');
+    var plain = aes256CtrDecrypt(ct, encKey, iv);
+    return utf8ToStr(plain);
+  }
+
+  global.VaultCrypto = {
+    parseHeader: function(ab) {
+      var p = parseBinaryVault(ab);
+      return { buildId: p.buildId, compressed: p.compressed, iter: p.iter };
+    },
+    decryptBinary: decryptBinary,
+    decryptBinaryBytes: decryptBinaryBytes,
+    decryptBinaryJsOnly: function(password, ab) {
+      return decryptBinJsFallbackStr(password, parseBinaryVault(ab));
+    },
+    inflateZlibJs: inflateZlibJs,
+    decryptJsOnly: decryptJsFallback
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+    (function() {
+      'use strict';
+      var coreBuffer = null;
+      var coreLoading = false;
+      var isUnlocking = false;
+      var pendingPwd = null;
+      var pendingAuto = false;
+
+      function sGet(st, k, fb) { try { var v = st.getItem('qh96.' + k); return v === null ? fb : v; } catch (e) { return fb; } }
+      function sSet(st, k, v) { try { st.setItem('qh96.' + k, v); } catch (e) {} }
+      function sDel(st, k) { try { st.removeItem('qh96.' + k); } catch (e) {} }
+
+      function setErr(msg) {
+        var el = document.getElementById('lock-error');
+        if (el) el.textContent = msg || '';
+      }
+      function setProgress(pct, txt, showRetry) {
+        var f = document.getElementById('load-fill');
+        var s = document.getElementById('load-status');
+        var r = document.getElementById('retry-load-btn');
+        if (f) f.style.width = Math.max(4, Math.min(100, pct)) + '%';
+        if (s) s.textContent = txt || '';
+        if (r) r.style.display = showRetry ? 'inline-block' : 'none';
+      }
+
+      window.addEventListener('error', function(ev) {
+        var ls = document.getElementById('lock-screen');
+        if (ls && ev && ev.message) setErr('运行提示：' + ev.message);
+      });
+
+      function buildSourceUrls(fileName) {
+        var q = '?v=' + VAULT_BUILD_ID;
+        var host = (location && location.hostname) ? location.hostname : '';
+        var isBigMedia = fileName.indexOf('vault_hy_v') !== -1;
+        // 在 GitHub Pages 上优先尝试亚洲高速 CDN（并强校验 VQZ4 buildId 防旧缓存），失败或旧包自动回退同源
+        if (host.indexOf('github.io') !== -1) {
+          return [
+            { url: 'https://fastly.jsdelivr.net/gh/Lucky-BQR/qing-he-sheng-zhi@main/' + fileName + q, label: '高速线路 1', timeout: isBigMedia ? 30000 : 8500 },
+            { url: 'https://cdn.jsdelivr.net/gh/Lucky-BQR/qing-he-sheng-zhi@main/' + fileName + q, label: '高速线路 2', timeout: isBigMedia ? 35000 : 9500 },
+            { url: './' + fileName + q, label: '主站直连', timeout: isBigMedia ? 120000 : 45000 }
+          ];
+        }
+        return [{ url: './' + fileName + q, label: '本地直连', timeout: isBigMedia ? 120000 : 45000 }];
+      }
+
+      // 仅清理本书当前路径下已过期的加密包，保留手账、主题和其他站点的缓存。
+      if (typeof caches !== 'undefined' && caches.open) {
+        caches.open(VAULT_CACHE_NAME).then(function(cache) {
+          return cache.keys().then(function(requests) {
+            var base = new URL('./', location.href).href;
+            return Promise.all(requests.filter(function(req) {
+              if (req.url.indexOf(base) !== 0) return false;
+              var match = /^vault_(?:core|shots)[.]bin[?]v=([0-9a-f]{8})$/.exec(req.url.slice(base.length));
+              return match && match[1] !== VAULT_BUILD_ID;
+            }).map(function(req) { return cache.delete(req); }));
+          });
+        }).catch(function() {});
+      }
+
+      function readCache(cacheKey, cb) {
+        if (typeof caches === 'undefined' || !caches.open) { cb(null); return; }
+        caches.open(VAULT_CACHE_NAME).then(function(cache) {
+          return cache.match(cacheKey);
+        }).then(function(resp) {
+          if (!resp) { cb(null); return; }
+          return resp.arrayBuffer().then(function(ab) {
+            try {
+              var hdr = window.VaultCrypto.parseHeader(ab);
+              if (hdr.buildId === VAULT_BUILD_ID) { cb(ab); return; }
+            } catch (e) {}
+            cb(null);
+          });
+        }, function() { cb(null); });
+      }
+
+      function writeCache(cacheKey, ab) {
+        if (typeof caches === 'undefined' || !caches.open || typeof Response === 'undefined') return;
+        try {
+          caches.open(VAULT_CACHE_NAME).then(function(cache) {
+            cache.put(cacheKey, new Response(ab.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } }));
+          });
+        } catch (e) {}
+      }
+
+      function xhrFetchBin(url, timeoutMs, onProg, onOk, onFail) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.responseType = 'arraybuffer';
+        xhr.timeout = timeoutMs;
+        xhr.onprogress = function(ev) {
+          if (onProg) onProg(ev.loaded || 0, ev.lengthComputable ? ev.total : VAULT_CORE_BYTES);
+        };
+        xhr.onload = function() {
+          if ((xhr.status >= 200 && xhr.status < 300) || (xhr.status === 0 && xhr.response)) {
+            var ab = xhr.response;
+            try {
+              var hdr = window.VaultCrypto.parseHeader(ab);
+              if (hdr.buildId !== VAULT_BUILD_ID) { onFail('OLD_VERSION'); return; }
+              onOk(ab);
+            } catch (e) {
+              onFail('BAD_PACKET');
+            }
+          } else {
+            onFail('HTTP_' + xhr.status);
+          }
+        };
+        xhr.onerror = function() { onFail('NET_ERR'); };
+        xhr.ontimeout = function() { onFail('TIMEOUT'); };
+        try { xhr.send(); } catch (e) { onFail('SEND_ERR'); }
+      }
+
+      function fetchVaultFile(fileName, onProg, onOk, onFail) {
+        var cacheKey = './' + fileName + '?v=' + VAULT_BUILD_ID;
+        readCache(cacheKey, function(hit) {
+          if (hit) { onOk(hit, true); return; }
+          var sources = buildSourceUrls(fileName);
+          var idx = 0;
+          function nextSource() {
+            if (idx >= sources.length) { onFail(); return; }
+            var src = sources[idx++];
+            xhrFetchBin(src.url, src.timeout, function(loaded, total) {
+              if (onProg) onProg(loaded, total, src.label);
+            }, function(ab) {
+              writeCache(cacheKey, ab);
+              onOk(ab, false);
+            }, function() {
+              nextSource();
+            });
+          }
+          nextSource();
+        });
+      }
+
+      function startLoadCore() {
+        if (coreLoading || coreBuffer) return;
+        if (location && location.protocol === 'file:') {
+          setProgress(100, '本地离线请直接打开电脑中的离线单文件版', false);
+          setErr('检测到以 file:// 方式打开在线加密外壳，请通过在线网址访问，或直接打开本地离线版文档。');
+          return;
+        }
+        coreLoading = true;
+        setErr('');
+        setProgress(8, '正在连接极速线路预载密文…', false);
+        fetchVaultFile('vault_core.bin', function(loaded, total, label) {
+          var tot = total > 0 ? total : VAULT_CORE_BYTES;
+          var pct = Math.min(99, Math.round((loaded / tot) * 100));
+          var kb = Math.round(loaded / 1024);
+          var totKb = Math.round(tot / 1024);
+          setProgress(pct, label + ' 加载中 ' + pct + '%（' + kb + ' / ' + totKb + ' KB）', false);
+          if (pendingPwd) {
+            var b = document.getElementById('unlock-btn');
+            if (b) b.textContent = '⏳ 载入 ' + pct + '%，完成后自动解锁…';
+          }
+        }, function(ab, fromCache) {
+          coreLoading = false;
+          coreBuffer = ab;
+          var totKb = Math.round(ab.byteLength / 1024);
+          setProgress(100, fromCache ? ('✓ 本地加密缓存已就绪（' + totKb + ' KB · 离线秒开）') : ('✓ 加密数据包已就绪（' + totKb + ' KB · 已缓存）'), false);
+          if (pendingPwd) {
+            var p = pendingPwd, a = pendingAuto;
+            pendingPwd = null; pendingAuto = false;
+            unlock(p, a);
+          }
+        }, function() {
+          coreLoading = false;
+          pendingPwd = null;
+          var b = document.getElementById('unlock-btn');
+          if (b) { b.disabled = false; b.textContent = '🔓 验证并解锁'; }
+          setProgress(0, '当前网络波动，加密包未下完', true);
+          setErr('请点击「重新加载」或切换网络后重试（加载成功后下次将自动离线秒开）。');
+        });
+      }
+
+      function loadDeferredShots(usedPwd) {
+        fetchVaultFile('vault_shots.bin', null, function(ab) {
+          window.VaultCrypto.decryptBinary(usedPwd, ab, function(jsonStr) {
+            try {
+              var uris = JSON.parse(jsonStr);
+              var imgs = document.querySelectorAll('img[data-shot-idx]');
+              for (var i = 0; i < imgs.length; i++) {
+                var idx = parseInt(imgs[i].getAttribute('data-shot-idx'), 10);
+                if (uris[idx]) imgs[i].src = uris[idx];
+              }
+            } catch (e) {}
+          }, function() {});
+        }, function() {});
+      }
+
+      function registerEncryptedMediaLoaders(usedPwd) {
+        window.__VAULT_LOAD_MEDIA_JSON = function(relFile, approxBytes, onProgPct, onOk, onErr) {
+          fetchVaultFile(relFile, function(loaded, total) {
+            if (onProgPct) {
+              var tot = (total && total > 0) ? total : (approxBytes || 1500000);
+              onProgPct(Math.min(99, Math.round((loaded / tot) * 100)));
+            }
+          }, function(ab) {
+            if (onProgPct) onProgPct(99);
+            window.VaultCrypto.decryptBinary(usedPwd, ab, function(jsonStr) {
+              try { onOk(JSON.parse(jsonStr)); } catch (ep) { if (onErr) onErr(ep); }
+            }, function(ed) { if (onErr) onErr(ed); });
+          }, function(ef) { if (onErr) onErr(ef); });
+        };
+        window.__VAULT_LOAD_MEDIA_BYTES = function(relFile, approxBytes, onProgPct, onOk, onErr) {
+          fetchVaultFile(relFile, function(loaded, total) {
+            if (onProgPct) {
+              var tot = (total && total > 0) ? total : (approxBytes || 2000000);
+              onProgPct(Math.min(99, Math.round((loaded / tot) * 100)));
+            }
+          }, function(ab) {
+            if (onProgPct) onProgPct(99);
+            window.VaultCrypto.decryptBinaryBytes(usedPwd, ab, function(u8) {
+              onOk(u8);
+            }, function(ed) { if (onErr) onErr(ed); });
+          }, function(ef) { if (onErr) onErr(ef); });
+        };
+      }
+
+      function mountDecrypted(bundleJsonStr, usedPwd) {
+        try {
+          var bundle = JSON.parse(bundleJsonStr);
+          sSet(sessionStorage, 'ebook_session_key', usedPwd);
+
+          // 1. 注入全站高定样式表
+          var oldMainCss = document.getElementById('app-main-css');
+          if (oldMainCss && oldMainCss.parentNode) oldMainCss.parentNode.removeChild(oldMainCss);
+          var st = document.createElement('style');
+          st.id = 'app-main-css';
+          st.textContent = bundle.css || '';
+          document.head.appendChild(st);
+
+          // 2. 移除锁屏并挂载完整应用 DOM
+          var ls = document.getElementById('lock-screen');
+          if (ls && ls.parentNode) ls.parentNode.removeChild(ls);
+          var ar = document.getElementById('app-root');
+          if (ar) ar.innerHTML = bundle.html || '';
+          if (bundle.title) {
+            document.title = bundle.title;
+            var tEl = document.querySelector('title');
+            if (tEl) tEl.textContent = bundle.title;
+            // 微信内置浏览器兼容：解锁后强制触发原生顶栏刷新为正式书名（未解锁前锁屏页仍零泄露）
+            if (/MicroMessenger/i.test(navigator.userAgent || '')) {
+              setTimeout(function() {
+                try {
+                  document.title = bundle.title;
+                  var ifr = document.createElement('iframe');
+                  ifr.style.display = 'none';
+                  ifr.src = 'about:blank';
+                  ifr.onload = function() {
+                    setTimeout(function() { if (ifr.parentNode) ifr.parentNode.removeChild(ifr); }, 20);
+                  };
+                  document.body.appendChild(ifr);
+                } catch (e) {}
+              }, 120);
+            }
+          }
+
+          // 3. 挂载并启动完整交互引擎
+          if (typeof initFlagshipApp !== 'function') {
+            var sc = document.createElement('script');
+            sc.id = 'app-engine-script';
+            sc.text = bundle.js || '';
+            document.body.appendChild(sc);
+          }
+          if (typeof initFlagshipApp === 'function') {
+            registerEncryptedMediaLoaders(usedPwd);
+            initFlagshipApp(true);
+            // 4. 后台静默解密加载异步高清附件（0 阻塞首屏！）
+            setTimeout(function() { loadDeferredShots(usedPwd); }, 120);
+          } else {
+            throw new Error('应用引擎脚本初始化异常，请刷新重试');
+          }
+        } catch (initErr) {
+          isUnlocking = false;
+          var btn = document.getElementById('unlock-btn');
+          if (btn) { btn.disabled = false; btn.textContent = '🔓 验证并解锁'; }
+          setErr('内容已解密，但初始化遇到环境限制：' + (initErr && initErr.message ? initErr.message : '请刷新重试'));
+        }
+      }
+
+      function unlock(rawPwd, isAuto) {
+        if (isUnlocking) return;
+        // 严格区分大小写：仅做全角字符转半角并清除首尾空格与零宽字符
+        var cleanPwd = String(rawPwd || '').replace(/[\uFF01-\uFF5E]/g, function(ch) {
+          return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+        }).replace(/^[\s\u200B-\u200D\uFEFF]+|[\s\u200B-\u200D\uFEFF]+$/g, '');
+        if (!cleanPwd) {
+          if (!isAuto) setErr('请先输入访问口令。');
+          return;
+        }
+        var btn = document.getElementById('unlock-btn');
+        var card = document.getElementById('lock-card');
+
+        if (!coreBuffer) {
+          pendingPwd = cleanPwd;
+          pendingAuto = !!isAuto;
+          if (btn) { btn.disabled = true; btn.textContent = '⏳ 正在载入加密包，完成后自动解锁…'; }
+          if (!coreLoading) startLoadCore();
+          return;
+        }
+
+        isUnlocking = true;
+        if (btn) { btn.disabled = true; btn.textContent = '🔓 正在高强度验证解密…'; }
+        setErr('');
+
+        function failAll() {
+          isUnlocking = false;
+          sDel(sessionStorage, 'ebook_session_key');
+          if (btn) { btn.disabled = false; btn.textContent = '🔓 验证并解锁'; }
+          if (!isAuto) {
+            setErr('口令错误（注意严格区分大小写），请核对后重试。');
+            if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+          }
+        }
+
+        window.VaultCrypto.decryptBinary(cleanPwd, coreBuffer, function(bundleStr) {
+          mountDecrypted(bundleStr, cleanPwd);
+        }, failAll);
+      }
+
+      // 初始化锁屏界面与主题色
+      var skin = sGet(localStorage, 'book_skin', '') || (sGet(localStorage, 'book_theme', '') === 'dark' ? 'dark' : 'light');
+      var isDark = (skin === 'dark' || skin === 'nebula');
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-skin', skin);
+
+      var form = document.getElementById('unlock-form');
+      var btn = document.getElementById('unlock-btn');
+      var inp = document.getElementById('pwd-input');
+      var eye = document.getElementById('toggle-eye');
+      var retryBtn = document.getElementById('retry-load-btn');
+
+      if (eye && inp) {
+        eye.addEventListener('click', function() {
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+      }
+      if (retryBtn) retryBtn.addEventListener('click', startLoadCore);
+
+      function triggerUnlock(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var val = inp ? inp.value : '';
+        if (val && val.replace(/\s/g, '')) {
+          if (inp && inp.blur) inp.blur();
+          unlock(val, false);
+        } else {
+          setErr('请先输入访问口令。');
+          if (inp && inp.focus) inp.focus();
+        }
+      }
+
+      if (form) form.addEventListener('submit', triggerUnlock);
+      if (btn) btn.addEventListener('click', triggerUnlock);
+
+      // 打开页面第一时间后台预载加密核心包（命中缓存 0ms，未命中自动选最快的 CDN）
+      startLoadCore();
+      var cached = sGet(sessionStorage, 'ebook_session_key', '');
+      if (cached) unlock(cached, true);
+    })();
+  </script>
+</body>
+</html>
